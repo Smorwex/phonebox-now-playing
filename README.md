@@ -55,7 +55,7 @@ Windows can report Stremio's playback position while providing little or no usef
 4. Click the cover or **Crop** to move the square selection. Use the slider or mouse wheel to zoom, and **Center** to reset the frame. Arrow keys move the crop when the canvas has focus.
 5. Click **Apply**, then **Save** (or Ctrl+S). The window closes immediately after a successful save and is hidden from the taskbar.
 
-The editor remembers the last title, artwork, enable switch, original image and crop position. You can reopen it after the film finishes and change the crop without importing the image again. Uncheck **Use custom details in Stremio** and save to return to its original metadata.
+The editor remembers the last title, artwork, enable switch, a compressed uncropped copy of the imported image and the crop position. You can reopen it after the film finishes and change the crop without importing the image again. Uncheck **Use custom details in Stremio** and save to return to its original metadata.
 
 The replacement applies only when Windows reports Stremio as the active media application (for example `stremio-shell-ng`). Spotify, Firefox and other sessions continue to use their own title and cover. If you watch through Stremio Web in a browser, Windows may report the browser instead, and the custom Stremio details will not take over that browser session.
 
@@ -98,7 +98,7 @@ PhoneBox uses the application name exposed by Windows. For example, a video open
 ### Requirements
 
 - Windows (the included helper uses Windows Forms and .NET Framework 4.x).
-- [PhoneBox Windows agent and phone panel](https://github.com/ersinkoc/phonebox), running and connected. Install and uninstall check for the tested **0.13.11 Windows agent**. The first version was developed on 0.12.0.
+- [PhoneBox Windows agent and phone panel](https://github.com/ersinkoc/phonebox), running and connected. Tested with **0.13.11 on Windows**. Other Windows agent versions are allowed with a compatibility warning as long as the settings API remains compatible.
 - The HTML uses CSS compatible with Chromium 80-era WebViews. PhoneBox's own layout and scaling requirements still apply.
 - PowerShell and the .NET Framework C# compiler, available on typical Windows 10/11 installations. Node.js is optional for the JavaScript tests.
 
@@ -138,13 +138,15 @@ To update, pull the latest code and re-run the installer with your preferred opt
 
 To uninstall, keep the agent running and run `.\Uninstall.ps1`. Use the same `-Port` and `-InstallDir` you used to install, if you changed them. The script removes the add-on's widget, dedicated page if empty, shortcuts and helper. It preserves unrelated PhoneBox settings and your saved Stremio title, cover and crop. Add `-WhatIf` to preview the removal.
 
+If PhoneBox has updated since installation, use the uninstaller from the latest add-on release. Version 1.0.2 permits removal on newer Windows agents and checks that the settings API still supports versioned configuration updates.
+
 ## How it works
 
 The HTML widget subscribes to `phonebox.on('state')` for current media and `phonebox.on('push')` for artwork. It interpolates playback position locally between updates. The helper polls `/api/media`, retrieves available artwork from `/api/art?id=...`, compresses it to fit PhoneBox's push payload limit, and publishes it under `pbcover` with a four-minute TTL. The helper refreshes a healthy payload at least once a minute and keeps retrying after connection failures.
 
 Controls are registered as local PhoneBox shortcuts and ultimately call the agent's media endpoints. See [docs/integration.md](docs/integration.md) for the interface, optional layout integration, and manual setup.
 
-Film preferences are stored locally at `%LOCALAPPDATA%\PhoneBox-Stremio\film.json`. The chosen title and compressed cover are delivered through your own PhoneBox agent. The original image and crop settings remain in that local file for future editing. No API key, cloud account or third-party metadata scraping service is needed.
+Film preferences are stored locally at `%LOCALAPPDATA%\PhoneBox-Stremio\film.json`. The chosen title and compressed cover are delivered through your own PhoneBox agent. A compressed, uncropped copy of the imported image and the crop settings remain in that local file for future editing. No API key, cloud account or third-party metadata scraping service is needed.
 
 Artwork availability and media controls depend on the Windows media session of the active application. Unsupported players or live streams may have no seekable timeline. The editor supplies Stremio's custom title and image, but playback itself remains the responsibility of Stremio and PhoneBox.
 
@@ -155,7 +157,7 @@ Artwork availability and media controls depend on the Windows media session of t
 .\Build.ps1 -Test
 ```
 
-This compiles `dist/PhoneBoxNowPlaying.exe` and optionally runs tests for cover recovery, player isolation, long-video timestamps, the editor's save-and-close behavior, and image cropping. Tests use synthetic images and test data instead of your saved film profile.
+This compiles `dist/PhoneBoxNowPlaying.exe` and optionally runs tests for cover recovery, player isolation, long-video timestamps, the editor's save-and-close behavior, image cropping and removal after an agent version change. Tests use synthetic images, test data and a simulated agent.
 
 Source:
 

@@ -1,5 +1,11 @@
 # Change history
 
+## 1.0.2
+
+- Accept newer Windows PhoneBox agents during installation and removal. Versions other than the tested 0.13.11 produce a compatibility warning.
+- Validate the current page and shortcut structure and require a configuration version before writing settings.
+- Test that an installation can be removed after the agent version changes while preserving unrelated settings.
+
 ## 1.0.1
 
 - Keep prior artwork through a temporary missing ID, and discard it when the session reports a different image or album. An unreadable Stremio profile falls back to native artwork.

@@ -19,12 +19,19 @@ try {
 } catch {
     throw "Start the PhoneBox agent on port $Port before uninstalling. $($_.Exception.Message)"
 }
-if ($agent.version -ne '0.13.11' -or $agent.os -ne 'windows') {
-    throw "This uninstaller supports the Windows PhoneBox 0.13.11 agent. Detected $($agent.os) $($agent.version)."
+if ($agent.os -ne 'windows') {
+    throw "This uninstaller requires the Windows PhoneBox agent. Detected $($agent.os) $($agent.version)."
+}
+if ($agent.version -ne '0.13.11') {
+    Write-Warning "PhoneBox $($agent.version) has not been tested with this release. Continuing if its settings API is compatible."
 }
 $config = $response.Content | ConvertFrom-Json
 $version = [string](@($response.Headers['X-Config-Version'])[0])
 if (!$version) { throw 'PhoneBox did not provide its configuration version.' }
+if ($config.pages -isnot [array] -or $config.shortcuts -isnot [array] -or
+    @($config.pages | Where-Object { !$_.id -or $_.widgets -isnot [array] }).Count) {
+    throw 'The PhoneBox settings API returned an incompatible page or shortcut structure.'
+}
 
 function Test-OwnWidget($widget) {
     if ($widget.type -ne 'html') { return $false }

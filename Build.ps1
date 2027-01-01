@@ -42,5 +42,6 @@ if ($Test) {
         } else {
             Write-Warning 'Node.js is unavailable, skipping JavaScript tests.'
         }
+        & (Join-Path $PSScriptRoot 'tests\TestAgentCompatibility.ps1')
     } finally { Pop-Location }
 }
