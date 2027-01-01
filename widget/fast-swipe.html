@@ -1,0 +1,37 @@
+<style>html,body{overscroll-behavior-x:none;touch-action:pan-y}</style>
+<script>
+(()=>{
+  let start, dragged=false;
+  addEventListener('touchstart', e=>{
+    start=null;
+    if(e.touches.length!==1 || e.target.closest('#bar,input,textarea,select,[contenteditable],[role=slider]'))return;
+    dragged=false;
+    const t=e.touches[0];
+    start={x:t.screenX,y:t.screenY};
+  },{capture:true,passive:true});
+  function move(e,t){
+    if(!start||!t)return;
+    const x=t.screenX-start.x, y=t.screenY-start.y;
+    if(Math.abs(y)>12 && Math.abs(y)>Math.abs(x)){start=null;return}
+    if(Math.abs(x)<6 || Math.abs(x)<Math.abs(y)*1.3)return;
+    if(e.cancelable)e.preventDefault();
+    dragged=true;
+    if(Math.abs(x)<32)return;
+    start=null;
+    phonebox.goto(x<0 ? NEXT_ID : PREV_ID);
+  }
+  addEventListener('touchmove',e=>{
+    if(e.touches.length!==1){start=null;return}
+    move(e,e.touches[0]);
+  },{capture:true,passive:false});
+  addEventListener('touchend',e=>{
+    move(e,e.changedTouches[0]);
+    if(dragged && e.cancelable)e.preventDefault();
+    start=null;
+  },{capture:true,passive:false});
+  addEventListener('touchcancel',()=>{start=null},{passive:true});
+  addEventListener('click',e=>{
+    if(dragged && e.detail){e.preventDefault();e.stopImmediatePropagation();dragged=false}
+  },true);
+})();
+</script>

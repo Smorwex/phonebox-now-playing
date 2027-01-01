@@ -1,0 +1,126 @@
+<style>
+*{box-sizing:border-box}body{color:#fff;--r:3.3vw;--art:19vw;--size:4.7vw;--timer:5.5vw;--button:15vh;--gap:3vw;background:#0a0c11;font-weight:600;user-select:none;-webkit-user-select:none}
+#back,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#back{transform:scale(1.25);filter:blur(8vh) saturate(1.3);opacity:.87}
+.shade{background:linear-gradient(180deg,#04050988,#03040931 54%,#030408ca 98%)}main{isolation:isolate;position:absolute;inset:0 var(--r);display:grid;grid-template-rows:66% 13% 21%;text-shadow:0 1px 5px #0005}
+section,nav,#cover,button{display:flex;align-items:center}section{gap:2.6vw}#cover{width:var(--art);height:var(--art);flex:none;justify-content:center;overflow:hidden;border-radius:2.3vw;box-shadow:0 1.8vh 4vh #0004;background:#ffffff1a;font-size:10vw}
+#art{width:100%;height:100%;object-fit:cover}article{min-width:0}article>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#app{font-weight:800;text-transform:uppercase;letter-spacing:.065em;color:#93f879;font-size:calc(var(--size)*.58)}
+#title{font-weight:750;font-size:var(--size);letter-spacing:-.032em;line-height:1.19;margin:.52vw 0}
+#title[data-wrap="yes"]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere}
+#artist{font-weight:500;color:#fffefaed;font-size:calc(var(--size)*.66)}
+#bar{position:relative;display:flex;align-items:center;height:6.4vh;touch-action:none;cursor:pointer;outline-offset:1px}
+#track{height:2.7vh;background:#fffcf76b;flex:1;overflow:hidden;border-radius:4vh}
+#fill{width:0;height:100%;border-radius:4vh;background:white}
+#times{display:flex;align-items:baseline;justify-content:space-between;font-size:var(--timer);letter-spacing:-.042em;font-weight:750;line-height:1;font-variant-numeric:tabular-nums}
+#remaining{font-size:.53em;letter-spacing:-.01em;font-weight:550;opacity:.87}nav{justify-content:center;gap:var(--gap);align-self:end;margin-bottom:3.2vh}
+button{border:none;background:#ffffff33;color:white;width:calc(var(--button)*.84);height:calc(var(--button)*.84);justify-content:center;border-radius:50%;box-shadow:0 .4vh 1.2vh #0003;padding:0;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.92);background:#fff8}button svg{width:40%;height:40%;fill:currentColor}#playpause{width:var(--button);height:var(--button);color:#17171b;background:#fffcf6}#playpause svg{width:37%;height:37%}
+@media(min-aspect-ratio:1.75/1){body{--art:22vw;--size:4.2vw;--timer:5vw;--button:20vh;--gap:3.8vw}main{grid-template-rows:53% 19% 28%}section{padding-top:2vh;gap:3vw}#bar{height:7vh}#track{height:3.05vh}nav{margin-bottom:4vh}}
+</style>
+<img id="back" hidden><div class="shade"></div>
+<main><section><div id="cover"><span id="note">♫</span><img id="art" hidden></div><article><div id="app">Media</div><div id="title">Nothing playing</div><div id="artist">Press ▶ to resume</div></article></section>
+<div><div id="bar" role="slider" aria-label="Playback position" tabindex="0"><div id="track"><div id="fill"></div></div></div>
+<div id="times"><span id="pos">0:00</span><span id="remaining"></span><span id="dur">0:00</span></div></div>
+<nav>
+<button id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M5 4h2.5v16H5zM19 4v16L8 12Z"/></svg></button>
+<button id="playpause" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path id="symbol" d="M6 3v18l15-9Z"/></svg></button>
+<button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16.5 4H19v16h-2.5zM5 4v16l11-8Z"/></svg></button>
+</nav></main>
+<script>
+const $=id=>document.getElementById(id);
+let m={},art={},src='',at=0,scrub=null;
+const pad=n=>String(n).padStart(2,'0');
+function fmt(milliseconds, withHours){
+ const seconds=Math.floor(milliseconds/1000);
+ const minutes=Math.floor(seconds/60);
+ return withHours ? pad(Math.floor(minutes/60))+':'+pad(minutes%60)+':'+pad(seconds%60)
+                  : minutes+':'+pad(seconds%60);
+}
+// Ordered from specific app names to broad aliases. Colors are tuned for
+// readable text on the widget's dark surface.
+const brands=[
+ {match:/spotify/i,label:'Spotify',color:'#1ed760',audio:true},
+ {match:/(^|[^a-z0-9])stremio($|[^a-z0-9])/i,label:'Stremio',color:'#ae85ff',stremio:true},
+ {match:/youtube[\s._-]*music/i,label:'YouTube Music',color:'#ff5e65',audio:true},
+ {match:/youtube/i,label:'YouTube',color:'#ff5e65',wide:true},
+ {match:/apple[\s._-]*music/i,label:'Apple Music',color:'#ff6680',audio:true},
+ {match:/amazon[\s._-]*music/i,label:'Amazon Music',color:'#46d6e8',audio:true},
+ {match:/soundcloud/i,label:'SoundCloud',color:'#ff8a36',audio:true},
+ {match:/deezer/i,label:'Deezer',color:'#ad7bff',audio:true},
+ {match:/tidal/i,label:'TIDAL',color:'#57e4e0',audio:true},
+ {match:/itunes/i,label:'iTunes',color:'#ff7893',audio:true},
+ {match:/musicbee/i,label:'MusicBee',color:'#ffc24f',audio:true},
+ {match:/foobar2000/i,label:'foobar2000',color:'#c7ccd7',audio:true},
+ {match:/\baimp\b/i,label:'AIMP',color:'#ff9d38',audio:true},
+ {match:/winamp/i,label:'Winamp',color:'#ffbd53',audio:true},
+ {match:/firefox/i,label:'Firefox',color:'#ff8b21',wide:true},
+ {match:/msedge|microsoft[\s._-]*edge|^edge$/i,label:'Edge',color:'#39d5c9',wide:true},
+ {match:/chrome|chromium/i,label:'Chrome',color:'#7aafff',wide:true},
+ {match:/brave/i,label:'Brave',color:'#ff8159',wide:true},
+ {match:/opera/i,label:'Opera',color:'#ff5874',wide:true},
+ {match:/vivaldi/i,label:'Vivaldi',color:'#ff6868',wide:true},
+ {match:/^zen(?:\.exe)?$/i,label:'Zen',color:'#a7c7f5',wide:true},
+ {match:/safari/i,label:'Safari',color:'#62b5ff',wide:true},
+ {match:/netflix/i,label:'Netflix',color:'#ff5964',wide:true},
+ {match:/prime[\s._-]*video/i,label:'Prime Video',color:'#5dbbff',wide:true},
+ {match:/disney/i,label:'Disney+',color:'#54d7ef',wide:true},
+ {match:/hbo[\s._-]*max|^max$/i,label:'Max',color:'#b0a5ff',wide:true},
+ {match:/plex/i,label:'Plex',color:'#ffc552',wide:true},
+ {match:/jellyfin/i,label:'Jellyfin',color:'#a58aff',wide:true},
+ {match:/kodi/i,label:'Kodi',color:'#54c5ec',wide:true},
+ {match:/twitch/i,label:'Twitch',color:'#b59aff',wide:true},
+ {match:/discord/i,label:'Discord',color:'#a1a8ff'},
+ {match:/\bvlc\b/i,label:'VLC',color:'#ffab51'},
+ {match:/potplayer/i,label:'PotPlayer',color:'#ffd45d'},
+ {match:/mpc-hc|mpc-be|media player classic/i,label:'Media Player Classic',color:'#a6bad1'},
+ {match:/media player|zune|microsoft\.zunemusic/i,label:'Media Player',color:'#6fb7ff'}
+];
+function picture(){
+ const app=m.app||'';
+ const brand=brands.find(item=>item.match.test(app));
+ const stream=!!brand?.stremio;
+ const match=!!app&&app===art.app&&(art.track==null||(art.track===(m.title||'')&&art.artist===(m.artist||'')));
+ const custom=stream&&match&&!!art.custom;
+ $('app').textContent=brand?.label||app||'Media';
+ $('app').style.color=brand?.color||'#e7e8ee';
+ $('app').style.cursor=stream?'pointer':'default';
+ $('app').title=stream?'Edit the Stremio title and cover on Windows':'';
+ $('title').textContent=custom?art.custom:m.title||'Nothing playing';
+ $('title').setAttribute('data-wrap',brand?.audio?'no':'yes');
+ $('artist').textContent=custom?'':[m.artist,m.album].filter(Boolean).join(' · ')||(m.title?'':'Press ▶ to resume');
+ const url=match&&(custom||String(m.artId??'')===String(art.id)||(!m.artId&&!!m.title&&art.track===m.title))&&String(art.src).startsWith('data:image/jpeg;base64,')?art.src:'';
+ const wide=!!brand?.wide&&!!url;
+ $('cover').style.width=wide?'min(32vw,calc(var(--art)*1.78))':'';
+ $('cover').style.height=wide?'min(18vw,var(--art))':'';
+ $('art').style.objectFit=wide?'contain':'cover';
+ if(src===url)return;src=url;
+ for(let id of ['art','back']){let el=$(id);if(url)el.src=url;else el.removeAttribute('src');el.hidden=!url}
+ $('note').hidden=!!url
+}
+function draw(){
+ const dur=m.durMs||0,t=performance.now(),delta=m.playing?(t-at+Math.min(m.ageMs||0,4500))*(m.playbackRate||1):0;
+ let pos=Math.max(0,Math.min(dur,scrub!==null?scrub:(m.posMs||0)+delta));
+ const withHours=dur>=3600000;
+ const remaining=1000*(Math.floor(dur/1000)-Math.floor(pos/1000));
+ $('fill').style.width=(dur?100*pos/dur:0)+'%';
+ $('pos').textContent=fmt(pos,withHours);
+ $('dur').textContent=fmt(dur,withHours);
+ $('remaining').textContent=dur?'-'+fmt(remaining,withHours):'';
+ $('bar').setAttribute('aria-valuenow',Math.floor(pos/1000));$('bar').setAttribute('aria-valuemax',Math.floor(dur/1000));
+}
+phonebox.on('state',s=>{
+ m=s.media||{};at=performance.now();
+ $('symbol').setAttribute('d',m.playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3v18l15-9Z');
+ picture();draw();
+});
+phonebox.on('push',a=>{art=a?.pbcover?.data||{};picture()});
+$('app').onclick=()=>{if($('app').textContent==='Stremio')phonebox.run('pbnp-editor')};
+for(const key of ['prev','playpause','next'])$(key).onclick=()=>phonebox.run('pbnp-'+key);
+const bar=$('bar');
+function position(e){const r=bar.getBoundingClientRect();return Math.round(m.durMs*Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)))}
+function seek(ms){if(m.canSeek&&m.durMs)phonebox.run('pbnp-seek',Math.round(Math.max(0,Math.min(ms,m.durMs,86400000))))}
+bar.onpointerdown=e=>{if(!m.canSeek||!m.durMs)return;bar.setPointerCapture(e.pointerId);scrub=position(e);draw()};
+bar.onpointermove=e=>{if(scrub!==null){scrub=position(e);draw()}};
+bar.onpointerup=e=>{if(scrub!==null){seek(position(e));scrub=null}};bar.onpointercancel=()=>{scrub=null};
+bar.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))seek((m.posMs||0)+(e.key==='ArrowLeft'?-5000:5000))};
+setInterval(draw,350);
+</script>

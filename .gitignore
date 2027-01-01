@@ -1,0 +1,7 @@
+/dist/
+/bin/
+/obj/
+*.user
+*.tmp
+film.json
+agent-port.txt
