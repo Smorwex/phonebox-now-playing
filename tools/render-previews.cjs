@@ -21,12 +21,17 @@ window.phonebox={
 };
 function artwork(scene){
   const c=document.createElement('canvas');
-  c.width=scene==='Firefox'?960:640;c.height=640;
+  c.width=['Firefox','Edge','Plex'].includes(scene)?960:640;c.height=640;
   const g=c.getContext('2d');
   const palettes={
     Spotify:['#06242a','#166b65','#efb568'],
     Stremio:['#130e32','#514a8c','#ffc58d'],
-    Firefox:['#203744','#527886','#f7a44d']
+    Firefox:['#203744','#527886','#f7a44d'],
+    'Apple Music':['#361029','#903950','#ff9f91'],
+    'YouTube Music':['#39151b','#833137','#ff9a76'],
+    Edge:['#102d44','#197b82','#9ee4b6'],
+    VLC:['#432615','#9c4d2a','#ffb963'],
+    Plex:['#202639','#566579','#ffd891']
   };
   const [a,b,d]=palettes[scene];
   const gradient=g.createLinearGradient(0,0,c.width,c.height);
@@ -45,7 +50,9 @@ function artwork(scene){
     g.lineTo(c.width,c.height);g.closePath();g.fill();
   }
   g.font='bold 34px Segoe UI';g.fillStyle='#f8f6ed';
-  g.fillText(scene==='Spotify'?'NIGHT DRIVE':scene==='Stremio'?'NORTHERN HORIZON':'THE OBSERVATORY',32,c.height-56);
+  const captions={Spotify:'NIGHT DRIVE',Stremio:'NORTHERN HORIZON',Firefox:'THE OBSERVATORY',
+    'Apple Music':'SOFT SIGNALS','YouTube Music':'AFTER THE RAIN',Edge:'RIVER CURRENTS',VLC:'LAST LIGHT',Plex:'WINTER RIDGELINE'};
+  g.fillText(captions[scene],32,c.height-56);
   g.font='18px Segoe UI';g.fillText('DEMO ARTWORK',34,c.height-27);
   return c.toDataURL('image/jpeg',.92)
 }
@@ -54,7 +61,12 @@ window.demo=(scene,progress)=>{
   const source={
     Spotify:{title:'Night Drive',artist:'Example Artist',album:'After Dark',durMs:231000},
     Stremio:{title:'Stremio',artist:'',album:'',durMs:7550000},
-    Firefox:{title:'Building a tiny observatory from scratch – the next stage of the project',artist:'Example workshop',album:'',durMs:1052000}
+    Firefox:{title:'Building a tiny observatory from scratch – the next stage of the project',artist:'Example workshop',album:'',durMs:1052000},
+    'Apple Music':{title:'Soft Signals',artist:'Mira North',album:'Quiet Rooms',durMs:278000},
+    'YouTube Music':{title:'After the Rain',artist:'Juniper Coast',album:'Evening Walks',durMs:218000},
+    Edge:{title:'River currents in slow motion',artist:'Example field notes',album:'',durMs:423000},
+    VLC:{title:'Last Light — Chapter Three',artist:'',album:'',durMs:6830000},
+    Plex:{title:'Winter Ridgeline — The first ascent',artist:'Example studio',album:'',durMs:5352000}
   }[scene];
   handlers.state({media:{...source,app:scene,artId:1,playing:scene!=='Stremio',
     posMs:Math.round(source.durMs*progress),canSeek:true,ageMs:0,playbackRate:1}});
@@ -140,6 +152,15 @@ async function main() {
     const art = await cdp('Runtime.evaluate', { expression: "window.demoArt('Stremio')", returnByValue: true });
     await fs.writeFile(path.join(work, 'demo-cover.jpg'), Buffer.from(art.result.value.split(',')[1], 'base64'));
     await cdp('Emulation.setDeviceMetricsOverride', { width: 920, height: 500, deviceScaleFactor: 1, mobile: false });
+    for (const [scene, filename, progress] of [
+      ['Apple Music', 'apple-music', .47],
+      ['YouTube Music', 'youtube-music', .68],
+      ['Edge', 'edge-video', .21],
+      ['VLC', 'vlc-film', .16],
+      ['Plex', 'plex-video', .54]
+    ]) {
+      await frame(scene, progress, path.join(assets, filename + '.png'));
+    }
     if (process.env.FFMPEG_PATH) {
       const scenes = ['Spotify', 'Stremio', 'Firefox'];
       for (let i = 0; i < 30; i++) {

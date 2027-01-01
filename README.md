@@ -14,6 +14,21 @@ The previews use fictional media and original demo artwork.
 
 ![Compact Firefox video layout with a wide thumbnail](docs/media/compact-widget.png)
 
+<details>
+<summary>More app screenshots</summary>
+
+| Apple Music | YouTube Music |
+|---|---|
+| ![Apple Music with a pink-red accent and square cover](docs/media/apple-music.png) | ![YouTube Music with a red accent and track controls](docs/media/youtube-music.png) |
+
+| Edge | VLC |
+|---|---|
+| ![Microsoft Edge video with a teal accent and wide thumbnail](docs/media/edge-video.png) | ![VLC film with an orange accent and hours in the playback timer](docs/media/vlc-film.png) |
+
+![Plex video with a gold accent and wide artwork](docs/media/plex-video.png)
+
+</details>
+
 ## Features
 
 - Displays the active media application's name, title, artist and album.
