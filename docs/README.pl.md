@@ -4,7 +4,7 @@ Rozbudowany widżet odtwarzacza dla PhoneBox. Pokazuje nazwę aplikacji, okładk
 
 ## Instalacja
 
-Uruchom agenta PhoneBox w Windows. Pobierz i rozpakuj gotową paczkę Windows z [wydania v1.0.0](https://github.com/Smorwex/phonebox-now-playing/releases/tag/v1.0.0), potem uruchom w jej folderze w PowerShell:
+Uruchom agenta PhoneBox 0.13.11 w Windows. Pobierz i rozpakuj gotową paczkę Windows z [najnowszego wydania](https://github.com/Smorwex/phonebox-now-playing/releases/latest), potem uruchom w jej folderze w PowerShell:
 
 ```powershell
 .\Install.ps1

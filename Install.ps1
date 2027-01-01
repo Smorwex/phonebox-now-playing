@@ -16,9 +16,13 @@ $InstallDir = [IO.Path]::GetFullPath($InstallDir)
 $exe = Join-Path $InstallDir 'PhoneBoxNowPlaying.exe'
 
 try {
+    $agent = Invoke-RestMethod "$base/info" -TimeoutSec 8
     $response = Invoke-WebRequest "$base/settings" -UseBasicParsing -TimeoutSec 8
 } catch {
     throw "Start the PhoneBox Windows agent and confirm its local port ($Port). $($_.Exception.Message)"
+}
+if ($agent.version -ne '0.13.11' -or $agent.os -ne 'windows') {
+    throw "This release supports the Windows PhoneBox 0.13.11 agent. Detected $($agent.os) $($agent.version)."
 }
 $config = $response.Content | ConvertFrom-Json
 $version = [string](@($response.Headers['X-Config-Version'])[0])
@@ -95,6 +99,17 @@ $legacy = @(Get-CimInstance Win32_Process -Filter "name='Stremio-PhoneBox.exe'" 
 if ($legacy.Count -and (!$NoLaunch -or !$NoStartup)) {
     throw 'An older Stremio-PhoneBox artwork relay is running. Stop it before installing another relay.'
 }
+$shell = New-Object -ComObject WScript.Shell
+$desktopPath = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'PhoneBox Now Playing - Stremio.lnk'
+$startupPath = Join-Path ([Environment]::GetFolderPath('Startup')) 'PhoneBox Now Playing.lnk'
+$links = @()
+if (!$NoDesktopShortcut) { $links += @{ Path=$desktopPath; Arguments='' } }
+if (!$NoStartup) { $links += @{ Path=$startupPath; Arguments='--watch' } }
+foreach ($spec in $links) {
+    if ((Test-Path -LiteralPath $spec.Path) -and $shell.CreateShortcut($spec.Path).TargetPath -ne $exe) {
+        throw "Existing unrelated shortcut: $($spec.Path)"
+    }
+}
 $built = Join-Path $PSScriptRoot 'PhoneBoxNowPlaying.exe'
 if (!(Test-Path -LiteralPath $built -PathType Leaf)) {
     & (Join-Path $PSScriptRoot 'Build.ps1')
@@ -124,7 +139,6 @@ try {
     }
 }
 
-$shell = New-Object -ComObject WScript.Shell
 function Write-Shortcut([string]$path, [string]$arguments) {
     $link = $shell.CreateShortcut($path)
     if ((Test-Path -LiteralPath $path) -and $link.TargetPath -ne $exe) {
@@ -136,10 +150,7 @@ function Write-Shortcut([string]$path, [string]$arguments) {
     $link.Description = 'PhoneBox Now Playing'
     $link.Save()
 }
-if (!$NoDesktopShortcut) {
-    Write-Shortcut (Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'PhoneBox Now Playing - Stremio.lnk') ''
-}
-if (!$NoStartup) {
-    Write-Shortcut (Join-Path ([Environment]::GetFolderPath('Startup')) 'PhoneBox Now Playing.lnk') '--watch'
+foreach ($spec in $links) {
+    Write-Shortcut $spec.Path $spec.Arguments
 }
 Write-Host 'Installed. Refresh PhoneBox and navigate to the Now Playing page.'

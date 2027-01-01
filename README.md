@@ -2,7 +2,7 @@
 
 A custom landscape Now Playing widget for [PhoneBox](https://github.com/ersinkoc/phonebox), with a Windows artwork relay and a small Stremio title-and-cover editor. Use a spare phone as a media dashboard for your PC over PhoneBox's existing connection, including USB.
 
-[Download v1.0.0 for Windows](https://github.com/Smorwex/phonebox-now-playing/releases/tag/v1.0.0) · [Polska instrukcja](docs/README.pl.md) · [Proposed Stremio integration](https://github.com/ersinkoc/phonebox/issues/2943)
+[Download for Windows](https://github.com/Smorwex/phonebox-now-playing/releases/latest) · [Polska instrukcja](docs/README.pl.md) · [Upstream Stremio discussion](https://github.com/ersinkoc/phonebox/issues/2943)
 
 [![Build and test](https://github.com/Smorwex/phonebox-now-playing/actions/workflows/ci.yml/badge.svg)](https://github.com/Smorwex/phonebox-now-playing/actions/workflows/ci.yml)
 
@@ -32,7 +32,7 @@ The previews show the widget with fictional media and original demo artwork.
 
 - Displays the active media application's name, title, artist and album.
 - Previous, play/pause and next controls, plus a touch-friendly seek bar when the current player supports seeking. The arrow keys also seek when the bar has keyboard focus.
-- Elapsed, remaining and total time. Movies lasting an hour or more use `HH:MM:SS`; shorter items use `M:SS`.
+- Elapsed, remaining and total time. Movies lasting an hour or more use `HH:MM:SS`; shorter items use `M:SS`. Active streams without a known duration show **LIVE**.
 - Long video titles wrap to two lines with an ellipsis. Music applications use a compact single-line title. The layout adapts to both large widgets and wider, shorter panels.
 - Retrieves artwork from the PhoneBox agent. Browser and streaming-video thumbnails preserve their aspect ratio, music artwork and Stremio covers fill a square. A placeholder appears when no artwork is available.
 - Retries late or unavailable artwork and retains the last valid image during a temporary artwork gap for the same app, title and artist. It checks the media identity before displaying artwork, so an old thumbnail does not leak into a different track or player.
@@ -98,11 +98,11 @@ PhoneBox uses the application name exposed by Windows. For example, a video open
 ### Requirements
 
 - Windows (the included helper uses Windows Forms and .NET Framework 4.x).
-- [PhoneBox Windows agent and phone panel](https://github.com/ersinkoc/phonebox), running and connected. Install, uninstall, media metadata, artwork and push were verified with the **0.13.11 Windows agent**. The first version was developed on 0.12.0.
+- [PhoneBox Windows agent and phone panel](https://github.com/ersinkoc/phonebox), running and connected. Install and uninstall check for the tested **0.13.11 Windows agent**. The first version was developed on 0.12.0.
 - The HTML uses CSS compatible with Chromium 80-era WebViews. PhoneBox's own layout and scaling requirements still apply.
 - PowerShell and the .NET Framework C# compiler, available on typical Windows 10/11 installations. Node.js is optional for the JavaScript tests.
 
-Download the Windows ZIP from the [release](https://github.com/Smorwex/phonebox-now-playing/releases/tag/v1.0.0), extract it, then open PowerShell in that folder and run `.\Install.ps1`. The ZIP includes the prebuilt helper. To build from source instead, clone the repository.
+Download the Windows ZIP from the [release](https://github.com/Smorwex/phonebox-now-playing/releases/latest), extract it, then open PowerShell in that folder and run `.\Install.ps1`. The ZIP includes the prebuilt helper. To build from source instead, clone the repository.
 
 ```powershell
 git clone https://github.com/Smorwex/phonebox-now-playing.git

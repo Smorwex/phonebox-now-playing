@@ -26,6 +26,10 @@ class TestCovers {
   Check(pic.Length>100 && calls==1);
   d["artId"]=0;
   Check(parse(c.Update(d,download,js))["src"]==pic && calls==1);
+  d["artId"]=9;
+  Check(parse(c.Update(d,id=>{throw new IOException();},js))["src"]=="");
+  d["artId"]=0;
+  Check(parse(c.Update(d,download,js))["src"]=="");
   d["title"]="Video 2";
   Check(parse(c.Update(d,download,js))["src"]=="");
   d["artId"]=2;
@@ -36,6 +40,12 @@ class TestCovers {
   d["app"]="stremio-shell-ng";d["artId"]=0;
   var film=parse(c.Update(d,download,js));
   Check(film["custom"]=="Test Stremio" && film["src"].Length>100);
+  File.WriteAllText(Film.FileName,"{ invalid JSON");
+  c.Reset();
+  d["artId"]=3;
+  var fallback=parse(c.Update(d,download,js));
+  Check(fallback["custom"]=="" && fallback["src"]==pic);
+  d["artId"]=0;
   foreach(var app in new[]{"Spotify","Firefox","VLC"}){
    d["app"]=app;
    var other=parse(c.Update(d,download,js));Check(other["custom"]=="" && other["src"]=="");

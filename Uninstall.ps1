@@ -14,9 +14,13 @@ $shortcutIds = @('pbnp-prev','pbnp-playpause','pbnp-next','pbnp-seek','pbnp-edit
 # Read the current configuration rather than restoring an old whole-file backup.
 # Settings and unrelated changes made since installation must be retained.
 try {
+    $agent = Invoke-RestMethod "$base/info" -TimeoutSec 8
     $response = Invoke-WebRequest "$base/settings" -UseBasicParsing -TimeoutSec 8
 } catch {
     throw "Start the PhoneBox agent on port $Port before uninstalling. $($_.Exception.Message)"
+}
+if ($agent.version -ne '0.13.11' -or $agent.os -ne 'windows') {
+    throw "This uninstaller supports the Windows PhoneBox 0.13.11 agent. Detected $($agent.os) $($agent.version)."
 }
 $config = $response.Content | ConvertFrom-Json
 $version = [string](@($response.Headers['X-Config-Version'])[0])

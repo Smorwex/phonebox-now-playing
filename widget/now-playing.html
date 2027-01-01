@@ -78,7 +78,8 @@ function picture(){
  const app=m.app||'';
  const brand=brands.find(item=>item.match.test(app));
  const stream=!!brand?.stremio;
- const match=!!app&&app===art.app&&(art.track==null||(art.track===(m.title||'')&&art.artist===(m.artist||'')));
+ const match=!!app&&app===art.app&&(art.track==null||(art.track===(m.title||'')&&art.artist===(m.artist||'')))&&
+     (art.album==null||art.album===(m.album||''));
  const custom=stream&&match&&!!art.custom;
  $('app').textContent=brand?.label||app||'Media';
  $('app').style.color=brand?.color||'#e7e8ee';
@@ -97,18 +98,31 @@ function picture(){
  $('note').hidden=!!url
 }
 function draw(){
- const dur=m.durMs||0,t=performance.now(),delta=m.playing?(t-at+Math.min(m.ageMs||0,4500))*(m.playbackRate||1):0;
- let pos=Math.max(0,Math.min(dur,scrub!==null?scrub:(m.posMs||0)+delta));
- const withHours=dur>=3600000;
- const remaining=1000*(Math.floor(dur/1000)-Math.floor(pos/1000));
+ const dur=Number.isFinite(m.durMs)&&m.durMs>0?m.durMs:0;
+ const t=performance.now(),delta=m.playing?(t-at+Math.min(m.ageMs||0,4500))*(m.playbackRate||1):0;
+ const reportedPosition=Number.isFinite(m.posMs)&&m.posMs>=0;
+ const position=Math.max(0,scrub!==null?scrub:(reportedPosition?m.posMs:0)+delta);
+ const pos=dur?Math.min(dur,position):position;
+ const withHours=(dur||pos)>=3600000;
+ const remaining=Math.max(0,1000*(Math.floor(dur/1000)-Math.floor(pos/1000)));
  $('fill').style.width=(dur?100*pos/dur:0)+'%';
- $('pos').textContent=fmt(pos,withHours);
- $('dur').textContent=fmt(dur,withHours);
- $('remaining').textContent=dur?'-'+fmt(remaining,withHours):'';
- $('bar').setAttribute('aria-valuenow',Math.floor(pos/1000));$('bar').setAttribute('aria-valuemax',Math.floor(dur/1000));
+ $('pos').textContent=dur||reportedPosition?fmt(pos,withHours):'0:00';
+ $('dur').textContent=dur?fmt(dur,withHours):m.playing&&m.title?'LIVE':'0:00';
+ $('remaining').textContent=dur?(remaining?'-':'')+fmt(remaining,withHours):'';
+ const seekable=!!(m.canSeek&&dur);
+ $('bar').setAttribute('aria-disabled',String(!seekable));
+ if(seekable){
+  $('bar').setAttribute('aria-valuenow',Math.floor(pos/1000));
+  $('bar').setAttribute('aria-valuemax',Math.floor(dur/1000));
+ }else{
+  $('bar').removeAttribute('aria-valuenow');
+  $('bar').removeAttribute('aria-valuemax');
+ }
 }
 phonebox.on('state',s=>{
- m=s.media||{};at=performance.now();
+ const next=s.media||{};
+ if(next.app!==m.app||next.title!==m.title||next.artist!==m.artist||next.album!==m.album||!next.canSeek)scrub=null;
+ m=next;at=performance.now();
  $('symbol').setAttribute('d',m.playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3v18l15-9Z');
  picture();draw();
 });

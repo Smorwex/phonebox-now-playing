@@ -30,7 +30,7 @@ class Player {
  static WebClient Client() { return new LocalClient {Proxy=null,Encoding=Encoding.UTF8}; }
  static string Get(Dictionary<string,object> d,string key) {return d.ContainsKey(key)?Convert.ToString(d[key]):"";}
  internal sealed class Covers {
-  string previous="",lastArt="",lastKey="";
+  string previous="",lastArt="",lastArtId="",lastKey="";
   public DateTime refresh=DateTime.MinValue;
   DateTime republish=DateTime.MinValue;
   public void Reset(){refresh=republish=DateTime.MinValue;lastKey="";}
@@ -39,22 +39,30 @@ class Player {
   }
   public string Update(Dictionary<string,object> m,Func<string,byte[]> download,JavaScriptSerializer serializer){
    if(m==null)m=new Dictionary<string,object>();
-   string app=Get(m,"app"),id=Get(m,"artId"),track=Get(m,"title"),artist=Get(m,"artist");
+   string app=Get(m,"app"),id=Get(m,"artId"),track=Get(m,"title"),artist=Get(m,"artist"),album=Get(m,"album");
    bool stream=IsStremio(app);
-   string identity=serializer.Serialize(new[]{app,track,artist});
-   if(identity!=previous){lastArt="";previous=identity;}
+   string identity=serializer.Serialize(new[]{app,track,artist,album});
+   if(identity!=previous){lastArt="";lastArtId="";previous=identity;}
    long modified=stream?File.GetLastWriteTimeUtc(Film.FileName).Ticks:0;
    string key=identity+"|"+id+"|"+modified;
    if(key==lastKey && DateTime.UtcNow<refresh)return null;
    string art="",title="";
    if(stream && File.Exists(Film.FileName)){
-    Film film=Film.Load();
+    Film film=null;
+    try { film=Film.Load(); }
+    catch (IOException) { }
+    catch (UnauthorizedAccessException) { }
+    catch (ArgumentException) { }
+    catch (InvalidOperationException) { }
     if(film!=null && film.enabled && !String.IsNullOrWhiteSpace(film.title) && film.src!=null && film.src.StartsWith("data:image/jpeg;base64,")){
      art=film.src;title=film.title;
     }
    }
    int number;
    bool hasId=Int32.TryParse(id,out number)&&number>0;
+   // A new nonzero ID can arrive with the same title (e.g. generic browser
+   // metadata). Retain the old image only through a gap for the same ID.
+   if(hasId && id!=lastArtId){lastArt="";lastArtId=id;}
    bool retry=false;
    if(art.Length==0 && hasId){
     try {
@@ -69,7 +77,7 @@ class Player {
    refresh=DateTime.UtcNow.AddSeconds(retry?3:60);
    if(alreadyMissing)return null;
    republish=DateTime.UtcNow.AddSeconds(60);
-   return serializer.Serialize(new {id=id,src=art,app=app,custom=title,track=track,artist=artist});
+   return serializer.Serialize(new {id=id,src=art,app=app,custom=title,track=track,artist=artist,album=album});
   }
  }
  public static void Main(string[] args) {

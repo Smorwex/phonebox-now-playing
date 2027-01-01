@@ -1,5 +1,12 @@
 # Change history
 
+## 1.0.1
+
+- Keep prior artwork through a temporary missing ID, and discard it when the session reports a different image or album. An unreadable Stremio profile falls back to native artwork.
+- Show elapsed time and a live label for streams without a known duration. Disable seeking for those streams and remove the minus sign from a zero countdown.
+- Clear an in-progress seek when the player or track changes.
+- Confirm the tested Windows PhoneBox version before setup or removal. Detect desktop and Startup shortcut collisions before changing the agent configuration.
+
 ## 1.0.0 — initial public release
 
 Packages the original custom dashboard improvements and verifies installation, removal, and the media/artwork/push API with the PhoneBox 0.13.11 Windows agent.
