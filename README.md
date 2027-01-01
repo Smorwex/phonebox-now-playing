@@ -2,32 +2,31 @@
 
 A custom landscape Now Playing widget for [PhoneBox](https://github.com/ersinkoc/phonebox), with a Windows artwork relay and a small Stremio title-and-cover editor. Use a spare phone as a media dashboard for your PC over PhoneBox's existing connection, including USB.
 
-[Download v1.0.0 for Windows](https://github.com/Smorwex/phonebox-now-playing/releases/tag/v1.0.0) · [Polska instrukcja](docs/README.pl.md)
+[Download v1.0.0 for Windows](https://github.com/Smorwex/phonebox-now-playing/releases/tag/v1.0.0) · [Polska instrukcja](docs/README.pl.md) · [Proposed Stremio integration](https://github.com/ersinkoc/phonebox/issues/2943)
+
+[![Build and test](https://github.com/Smorwex/phonebox-now-playing/actions/workflows/ci.yml/badge.svg)](https://github.com/Smorwex/phonebox-now-playing/actions/workflows/ci.yml)
 
 ![Animated demo showing Spotify, Stremio and Firefox in the Now Playing widget](docs/media/now-playing.gif)
 
-The previews use fictional media and original demo artwork.
+## Screenshots
 
-| Now Playing | Stremio |
+The previews show the widget with fictional media and original demo artwork.
+
+| Spotify | Stremio |
 |---|---|
 | ![Music layout with artwork and playback controls](docs/media/now-playing.png) | ![Stremio movie layout with a long title and hour-format times](docs/media/stremio-widget.png) |
-
-![Compact Firefox video layout with a wide thumbnail](docs/media/compact-widget.png)
-
-<details>
-<summary>More app screenshots</summary>
 
 | Apple Music | YouTube Music |
 |---|---|
 | ![Apple Music with a pink-red accent and square cover](docs/media/apple-music.png) | ![YouTube Music with a red accent and track controls](docs/media/youtube-music.png) |
 
-| Edge | VLC |
+| Firefox | Edge |
 |---|---|
-| ![Microsoft Edge video with a teal accent and wide thumbnail](docs/media/edge-video.png) | ![VLC film with an orange accent and hours in the playback timer](docs/media/vlc-film.png) |
+| ![Compact Firefox video layout with a wide thumbnail](docs/media/compact-widget.png) | ![Microsoft Edge video with a teal accent and wide thumbnail](docs/media/edge-video.png) |
 
-![Plex video with a gold accent and wide artwork](docs/media/plex-video.png)
-
-</details>
+| VLC | Plex |
+|---|---|
+| ![VLC film with an orange accent and hours in the playback timer](docs/media/vlc-film.png) | ![Plex video with a gold accent and wide artwork](docs/media/plex-video.png) |
 
 ## Features
 
@@ -45,6 +44,10 @@ The previews use fictional media and original demo artwork.
 ## Stremio
 
 Windows can report Stremio's playback position while providing little or no useful artwork or title metadata. This project adds a small editor to supply that information manually.
+
+| Windows title and cover editor | Square crop controls |
+|---|---|
+| ![Stremio editor with a sample film title and preview cover](docs/media/stremio-editor.png) | ![Stremio crop dialog with a movable square frame and zoom slider](docs/media/stremio-crop.png) |
 
 1. Start a film in the **desktop Stremio app**.
 2. Tap the purple **STREMIO** label on the phone or open **PhoneBox Now Playing - Stremio** on the Windows desktop.
