@@ -5,7 +5,8 @@ param(
     [switch]$Transparent,
     [switch]$FastSwipe,
     [switch]$NoStartup,
-    [switch]$NoLaunch
+    [switch]$NoLaunch,
+    [switch]$NoDesktopShortcut
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,7 +44,7 @@ foreach ($def in $defs) {
     $def.subPageHold = $false
 }
 
-$html = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'widget\now-playing.html') -Raw -Encoding UTF8
+$html = '<!-- phonebox-now-playing:widget -->' + (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'widget\now-playing.html') -Raw -Encoding UTF8)
 $options = @{ html = $html; swipe = $true; transparent = $false }
 if ($Transparent) {
     $options.transparent = $true
@@ -91,12 +92,15 @@ if (!$PSCmdlet.ShouldProcess("PhoneBox agent on port $Port and $InstallDir", 'In
 }
 $legacy = @(Get-CimInstance Win32_Process -Filter "name='Stremio-PhoneBox.exe'" |
     Where-Object { $_.CommandLine -match '\s--watch(?:\s|$)' })
-if ($legacy.Count) {
+if ($legacy.Count -and (!$NoLaunch -or !$NoStartup)) {
     throw 'An older Stremio-PhoneBox artwork relay is running. Stop it before installing another relay.'
 }
-& (Join-Path $PSScriptRoot 'Build.ps1')
+$built = Join-Path $PSScriptRoot 'PhoneBoxNowPlaying.exe'
+if (!(Test-Path -LiteralPath $built -PathType Leaf)) {
+    & (Join-Path $PSScriptRoot 'Build.ps1')
+    $built = Join-Path $PSScriptRoot 'dist\PhoneBoxNowPlaying.exe'
+}
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-$built = Join-Path $PSScriptRoot 'dist\PhoneBoxNowPlaying.exe'
 $watchers = @(Get-CimInstance Win32_Process -Filter "name='PhoneBoxNowPlaying.exe'" |
     Where-Object { $_.ExecutablePath -eq $exe -and $_.CommandLine -match '\s--watch(?:\s|$)' })
 $editors = @(Get-CimInstance Win32_Process -Filter "name='PhoneBoxNowPlaying.exe'" |
@@ -132,7 +136,9 @@ function Write-Shortcut([string]$path, [string]$arguments) {
     $link.Description = 'PhoneBox Now Playing'
     $link.Save()
 }
-Write-Shortcut (Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'PhoneBox Now Playing - Stremio.lnk') ''
+if (!$NoDesktopShortcut) {
+    Write-Shortcut (Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'PhoneBox Now Playing - Stremio.lnk') ''
+}
 if (!$NoStartup) {
     Write-Shortcut (Join-Path ([Environment]::GetFolderPath('Startup')) 'PhoneBox Now Playing.lnk') '--watch'
 }

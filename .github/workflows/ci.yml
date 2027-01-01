@@ -1,0 +1,37 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile and run tests
+        shell: pwsh
+        run: ./Build.ps1 -Test
+      - name: Validate PowerShell install and uninstall scripts
+        shell: pwsh
+        run: |
+          foreach ($script in 'Install.ps1', 'Uninstall.ps1') {
+            $tokens = $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $script), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count) { throw ($errors | Out-String) }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PhoneBoxNowPlaying-windows
+          path: dist/PhoneBoxNowPlaying.exe
+          if-no-files-found: error

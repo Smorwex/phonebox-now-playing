@@ -4,13 +4,15 @@ Rozbudowany widżet odtwarzacza dla PhoneBox. Pokazuje nazwę aplikacji, okładk
 
 ## Instalacja
 
-Uruchom agenta PhoneBox w Windows, pobierz repozytorium i w jego folderze uruchom w PowerShell:
+Uruchom agenta PhoneBox w Windows. Pobierz i rozpakuj gotową paczkę Windows z [wydania v1.0.0](https://github.com/Smorwex/phonebox-now-playing/releases/tag/v1.0.0), potem uruchom w jej folderze w PowerShell:
 
 ```powershell
 .\Install.ps1
 ```
 
 Dodana zostanie strona **Now Playing** i skrót do edytora Stremio na pulpicie. Moduł miniaturek uruchamia się także po zalogowaniu do Windows. Opcja `-Transparent` pozwala wyświetlać tapetę PhoneBox pod odtwarzaczem. Opcja `-FastSwipe` włącza wcześniejsze wykrywanie gestu zmiany strony.
+
+Instalację, deinstalację i API sprawdzono na agencie Windows PhoneBox 0.13.11. Aby usunąć dodatek, uruchom `.\Uninstall.ps1` przy działającym agencie. Skrypt zachowuje pozostałe ustawienia PhoneBox oraz zapisany tytuł, okładkę i kadr Stremio.
 
 ## Stremio
 

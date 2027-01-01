@@ -2,6 +2,18 @@
 
 A custom landscape Now Playing widget for [PhoneBox](https://github.com/ersinkoc/phonebox), with a Windows artwork relay and a small Stremio title-and-cover editor. Use a spare phone as a media dashboard for your PC over PhoneBox's existing connection, including USB.
 
+[Download v1.0.0 for Windows](https://github.com/Smorwex/phonebox-now-playing/releases/tag/v1.0.0) · [Polska instrukcja](docs/README.pl.md)
+
+![Animated demo showing Spotify, Stremio and Firefox in the Now Playing widget](docs/media/now-playing.gif)
+
+The previews use fictional media and original demo artwork.
+
+| Now Playing | Stremio |
+|---|---|
+| ![Music layout with artwork and playback controls](docs/media/now-playing.png) | ![Stremio movie layout with a long title and hour-format times](docs/media/stremio-widget.png) |
+
+![Compact Firefox video layout with a wide thumbnail](docs/media/compact-widget.png)
+
 ## Features
 
 - Displays the active media application's name, title, artist and album.
@@ -68,10 +80,11 @@ PhoneBox uses the application name exposed by Windows. For example, a video open
 ### Requirements
 
 - Windows (the included helper uses Windows Forms and .NET Framework 4.x).
-- [PhoneBox Windows agent and phone panel](https://github.com/ersinkoc/phonebox), running and connected. Developed against PhoneBox **0.12.0** and tested with the Windows agent and Android panel.
+- [PhoneBox Windows agent and phone panel](https://github.com/ersinkoc/phonebox), running and connected. Install, uninstall, media metadata, artwork and push were verified with the **0.13.11 Windows agent**. The first version was developed on 0.12.0.
+- The HTML uses CSS compatible with Chromium 80-era WebViews. PhoneBox's own layout and scaling requirements still apply.
 - PowerShell and the .NET Framework C# compiler, available on typical Windows 10/11 installations. Node.js is optional for the JavaScript tests.
 
-Clone or download this repository, then open PowerShell in its folder.
+Download the Windows ZIP from the [release](https://github.com/Smorwex/phonebox-now-playing/releases/tag/v1.0.0), extract it, then open PowerShell in that folder and run `.\Install.ps1`. The ZIP includes the prebuilt helper. To build from source instead, clone the repository.
 
 ```powershell
 git clone https://github.com/Smorwex/phonebox-now-playing.git
@@ -105,6 +118,8 @@ You can move or resize the HTML widget onto another PhoneBox page using its edit
 
 To update, pull the latest code and re-run the installer with your preferred options. Close the Stremio editor before installing an update. If you already use an earlier Stremio-PhoneBox artwork relay, stop that relay before installing this one; use a single artwork relay per agent.
 
+To uninstall, keep the agent running and run `.\Uninstall.ps1`. Use the same `-Port` and `-InstallDir` you used to install, if you changed them. The script removes the add-on's widget, dedicated page if empty, shortcuts and helper. It preserves unrelated PhoneBox settings and your saved Stremio title, cover and crop. Add `-WhatIf` to preview the removal.
+
 ## How it works
 
 The HTML widget subscribes to `phonebox.on('state')` for current media and `phonebox.on('push')` for artwork. It interpolates playback position locally between updates. The helper polls `/api/media`, retrieves available artwork from `/api/art?id=...`, compresses it to fit PhoneBox's push payload limit, and publishes it under `pbcover` with a four-minute TTL. The helper refreshes a healthy payload at least once a minute and keeps retrying after connection failures.
@@ -137,4 +152,4 @@ This is an independent community add-on. PhoneBox is developed by [ersinkoc](htt
 
 Project code is licensed under [MIT](LICENSE). Application names and logos belong to their respective owners. Use artwork you have permission to display.
 
-[Change history](CHANGELOG.md) · [Polska instrukcja](docs/README.pl.md)
+[Change history](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Polska instrukcja](docs/README.pl.md)

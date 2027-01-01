@@ -1,7 +1,10 @@
 const fs=require('fs'),assert=require('assert'),vm=require('vm');
 const dom={},events={},calls=[];
 const context={document:{getElementById:id=>dom[id]??={style:{},setAttribute(){},removeAttribute(k){delete this[k]}}},phonebox:{on:(n,f)=>events[n]=f,run:(...args)=>calls.push(args)},setInterval(){},performance};
-vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'../widget/now-playing.html'),'utf8').split('<script>')[1].split('</script>')[0],context);
+const html=fs.readFileSync(require('path').join(__dirname,'../widget/now-playing.html'),'utf8');
+const css=html.split('<style>')[1].split('</style>')[0];
+assert(!/[;{]\s*(?:inset(?:-[\w-]+)?|(?:row-|column-)?gap)\s*:/.test(css),'Unsupported legacy WebView CSS');
+vm.runInNewContext(html.split('<script>')[1].split('</script>')[0],context);
 const track=app=>events.state({media:{app,title:'Original '+app,playing:true,artId:21,durMs:100000,posMs:65000}});
 const send=app=>events.push({pbcover:{data:{id:'21',app,src:'data:image/jpeg;base64,'+app,custom:app==='Stremio'?'Własny tytuł':''}}});
 track('Stremio');send('Stremio');assert.equal(dom.title.textContent,'Własny tytuł');assert.equal(dom.app.style.color,'#ae85ff');assert.equal(dom.art.style.objectFit,'cover');dom.app.onclick();

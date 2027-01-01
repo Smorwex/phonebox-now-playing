@@ -2,7 +2,7 @@
 
 ## 1.0.0 — initial public release
 
-Collected the improvements made during the original custom PhoneBox desk-panel build.
+Packages the original custom dashboard improvements and verifies installation, removal, and the media/artwork/push API with the PhoneBox 0.13.11 Windows agent.
 
 - Created a responsive media tile in place of the basic Now Playing card and added it to the Home and Games layouts.
 - Added playback controls, seek-by-drag, elapsed/remaining/total time, and live playback progress.
@@ -15,4 +15,5 @@ Collected the improvements made during the original custom PhoneBox desk-panel b
 - Made the Stremio editor open from the application label or a desktop shortcut, removed the pencil indicator, hidden the editor from the taskbar, and made it close after successful saves.
 - Added hour-aware movie time formatting and a two-line title with overflow ellipsis.
 - Included optional early-swipe navigation and instructions for using the same widget in mixed dashboard layouts.
-- Packaged the code with dependency-light Windows build and install scripts, test fixtures, integration documentation and MIT license.
+- Replaced CSS inset and flex gap with explicit positioning and margins for older WebViews.
+- Added Windows install and uninstall scripts, CI, a prebuilt Windows ZIP, preview media, contributor documentation and the MIT license.
